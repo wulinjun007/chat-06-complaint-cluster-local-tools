@@ -1,838 +1,462 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>抱怨小票 · 用户抱怨聚类与本地小工具机会 | 对话 06</title>
-<meta name="description" content="把差评粘进来，本地分成 6 类抱怨，算机会分，给出最小可验证产品范围。不上传、断网可用。">
-<link rel="stylesheet" href="styles.css"></head>
-<body><main class="roll">
-<div class="head">
-<div class="shop">*** 抱 怨 小 票 ***</div>
-<h1>用户骂得最多的，<br>往往是<mark>一个更简单的工具</mark>。</h1>
-<p>订阅、广告、上传、复杂、繁琐、必须联网——把差评粘进分拣机，6 类各占多少、哪个品类值得做，当场打印出来。所有处理都在你的浏览器里完成。</p>
-</div>
-<div class="meta"><span>NO. CH-06</span><span>2026-12-17 14:47 上海时间</span><span>收银员：总控</span></div>
-<nav class="toc"><a href="#tool">分拣机</a><a href="#repos">仓库卡</a><a href="#doc">完整报告</a><a href="#verify">验证</a><a href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools">源码</a></nav>
-<figure class="photo" style="margin-bottom:0"><img src="media/hero-ai.svg" alt="写满软件抱怨的热敏小票（AI 生成）" width="1400" height="788"><span class="ai">AI 生成 · 示意</span></figure>
-<p class="cap">图中文字为生成内容，仅示意；真实分拣以下方工具为准。</p>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050506">
+<title>抱怨小票 · 把差评变成更简单的工具 | 对话 06</title>
+<meta name="description" content="把差评粘进来，本地分成 6 类抱怨、算出机会分，再把最值得做的那个小工具写成一张可验证的范围卡。不上传、断网可用。">
+<meta property="og:title" content="抱怨小票 · 用户骂得最多的，往往是一个更简单的工具。">
+<meta property="og:description" content="本地抱怨分拣机 × 23 个全球本地优先项目 × 14 个仓库核验。">
+<meta property="og:type" content="website">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#tool">跳到分拣机</a>
 
-<section class="sec" id="tool">
-<h2>— 分 拣 机 —</h2><h3 class="big">粘贴差评，每行一条</h3>
-<div class="sorter">
-<div>
-<textarea id="s-in" spellcheck="false" aria-label="评论输入"></textarea>
-<div class="row"><button class="main" id="s-run">打印小票</button><button id="s-sample">载入自写示例</button><button id="s-clear">清空</button><button id="s-csv">导出 CSV</button></div>
-<p class="priv">● 本页没有任何上传代码。可以先断网再用，结果一样。示例评论为自写，非真实用户评论。</p>
-<div class="knobs"><table><thead><tr><th>聚类</th><th>严重度</th><th>免费替代覆盖</th><th>可做小</th></tr></thead><tbody id="s-knobs"></tbody></table>
-<p class="priv">系数全部为建议值，可拖动。机会分 = 占比 × 严重度 × (1 − 覆盖度) × 可做小。</p></div>
-</div>
-<div>
-<div class="slip" id="s-slip"><div class="ttl">— 等待输入 —</div></div>
-<div class="mvp" id="s-mvp" hidden></div>
-<div class="miss" id="s-miss"></div>
-</div>
-</div>
-</section>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2.01-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 2.8 5.9 6.4.9-4.7 4.6 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4L2.8 9.6l6.4-.9Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5Z"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14Z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  </defs>
+</svg>
 
-<section class="sec" id="repos">
-<h2>— 仓 库 卡 —</h2><h3 class="big">14 个真实仓库 · 分数为推断</h3>
-<div class="repos"><figure><img src="media/repos/01.svg" alt="facundoolano/google-play-scraper 评分卡" loading="lazy" width="600" height="340"><figcaption>#1 facundoolano/google-play-scraper · 实测受限</figcaption></figure><figure><img src="media/repos/02.svg" alt="facundoolano/app-store-scraper 评分卡" loading="lazy" width="600" height="340"><figcaption>#2 facundoolano/app-store-scraper · 实测受限</figcaption></figure><figure><img src="media/repos/03.svg" alt="Hopding/pdf-lib 评分卡" loading="lazy" width="600" height="340"><figcaption>#3 Hopding/pdf-lib · 实测通过</figcaption></figure><figure><img src="media/repos/04.svg" alt="MaartenGr/BERTopic 评分卡" loading="lazy" width="600" height="340"><figcaption>#4 MaartenGr/BERTopic · 源码或文档可见</figcaption></figure><figure><img src="media/repos/05.svg" alt="alam00000/bentopdf 评分卡" loading="lazy" width="600" height="340"><figcaption>#5 alam00000/bentopdf · 源码或文档可见</figcaption></figure><figure><img src="media/repos/06.svg" alt="Stirling-Tools/Stirling-PDF 评分卡" loading="lazy" width="600" height="340"><figcaption>#6 Stirling-Tools/Stirling-PDF · 官方演示可见</figcaption></figure><figure><img src="media/repos/07.svg" alt="p0deje/Maccy 评分卡" loading="lazy" width="600" height="340"><figcaption>#7 p0deje/Maccy · 源码或文档可见</figcaption></figure><figure><img src="media/repos/08.svg" alt="iSoron/uhabits 评分卡" loading="lazy" width="600" height="340"><figcaption>#8 iSoron/uhabits · 源码或文档可见</figcaption></figure><figure><img src="media/repos/09.svg" alt="hluk/CopyQ 评分卡" loading="lazy" width="600" height="340"><figcaption>#9 hluk/CopyQ · 源码或文档可见</figcaption></figure><figure><img src="media/repos/10.svg" alt="flameshot-org/flameshot 评分卡" loading="lazy" width="600" height="340"><figcaption>#10 flameshot-org/flameshot · 源码或文档可见</figcaption></figure><figure><img src="media/repos/11.svg" alt="ShareX/ShareX 评分卡" loading="lazy" width="600" height="340"><figcaption>#11 ShareX/ShareX · 源码或文档可见</figcaption></figure><figure><img src="media/repos/12.svg" alt="laurent22/joplin 评分卡" loading="lazy" width="600" height="340"><figcaption>#12 laurent22/joplin · 源码或文档可见</figcaption></figure><figure><img src="media/repos/13.svg" alt="standardnotes/app 评分卡" loading="lazy" width="600" height="340"><figcaption>#13 standardnotes/app · 源码或文档可见</figcaption></figure><figure><img src="media/repos/14.svg" alt="greenshot/greenshot 评分卡" loading="lazy" width="600" height="340"><figcaption>#14 greenshot/greenshot · 源码或文档可见</figcaption></figure></div>
-<figure class="photo" style="margin:24px 0 0"><img src="media/sketch-ai.svg" alt="按六类分好的索引卡（AI 生成）" width="1000" height="750" loading="lazy"><span class="ai">AI 生成 · 示意</span></figure>
-</section>
+<div class="scroll-progress" aria-hidden="true"><i id="scrollBar"></i></div>
 
-<article class="doc" id="doc"><p>在线页面：<a href="https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/">https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/</a><br>仓库：<a href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools">https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools</a><br>来源对话：用户 Grok 对话「用户抱怨产品问题聚类与机会分析」（导出于 /workspace/grok_chats/06.md）</p>
-<blockquote>
-<p>对话里的统计（如“约 50% 投诉与定价相关”）和竞品描述，来源：用户 Grok 对话，未独立核验。本站没有抓取任何应用商店、扩展商店或评价平台；分拣器的示例评论是我自写的，不是真实用户评论。价格、阈值标「建议值」，判断标「推断」。时间均为上海时间。</p>
-</blockquote>
-<h2>01 需求重写</h2>
-<h3>专家 4 问</h3>
-<table>
-<thead>
-<tr>
-<th>问题</th>
-<th>回答</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>抱怨从哪来才算数？</td>
-<td>只算能回溯到原文的：应用商店 1–2 星评论、扩展商店差评、GitHub Issues 里带复现的反馈。二手文章里的“用户都说……”不算。Grok 回复里的比例没有附原文，只能当线索（推断）。</td>
-</tr>
-<tr>
-<td>抱怨多 ≠ 机会大，差在哪？</td>
-<td>还要看三件事：有没有免费且够好的替代（Loop、PDF24、Maccy 这类已经很强）；问题能不能用一个小工具解决；你能不能做出来并持续维护。所以分拣器在计数之外加了“免费替代覆盖度”和“可做小程度”两个系数（建议值）。</td>
-</tr>
-<tr>
-<td>一个人低成本，先做哪一个？</td>
-<td>以你的技能（交互、Figma、用 AI 做网页工具）看，浏览器里纯本地运行的小工具成本最低：PDF 合并 / 压缩、隐私安全的截图打码、习惯追踪网页版。桌面剪贴板需要原生开发，排后（推断）。</td>
-</tr>
-<tr>
-<td>7 天看什么数决定继续？</td>
-<td>只看两个：落地页“想要”按钮的点击数和留下的邮箱数（或小红书 / 即刻帖子里主动问“在哪下载”的人数）。阈值见 ④，都是建议值。</td>
-</tr>
-</tbody></table>
-<h3>重写后的需求（①–⑤）</h3>
-<p>① 目标：从公开评价渠道里找出“被复杂、订阅、广告、隐私、繁琐、缺本地版”反复折磨的品类，挑一个能用更简单的本地工具解决的，做最小验证。<br>② 范围：6 个抱怨聚类 × 6 个候选品类（习惯追踪、PDF 基础、极简待办、剪贴板、截图标注、轻量笔记）；每个品类列现有竞品、抱怨类型、免费替代、MVP 范围。<br>③ 交付物：一个本地运行的「抱怨分拣机」（粘贴评论 → 6 类计数 → 机会分 → MVP 范围卡，可导出 CSV）；14 个开源仓库核验；本报告。<br>④ 验收（建议值）：分拣器在自写示例集上完全匹配率 ≥ 0.9；否定句（“没有广告”）不误判；源码不含任何网络调用。商业验证：落地页 7 天 ≥ 30 次“想要”点击或 ≥ 10 个邮箱才继续。<br>⑤ 约束与不做：不批量抓取任何第三方平台（需要时由你手动导出自己能看到的评论，或在遵守 robots.txt 与每站 ≤1 次 / 3 秒的前提下另行授权）；不收集用户数据；不做付费墙；不上架。</p>
-<h3>和 HMI 主线的关系</h3>
-<p>“从差评里找交互问题”就是车机体验拆解的日常工作：车主论坛、应用商店里的车机 App 差评，同样可以用这台分拣机先分类，再挑出交互层面能解决的。这次的方法可以直接迁到座舱体验评测（推断）。</p>
-<h2>02 年薪分层 AI 思维（全部为推断）</h2>
-<table>
-<thead>
-<tr>
-<th>层级</th>
-<th>怎么用 AI 做这件事</th>
-<th>评估闭环</th>
-<th>对抗检查</th>
-<th>目标函数</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>30–80w</td>
-<td>手动复制几十条差评，让 AI 归类并总结</td>
-<td>自己抽查 20 条，看归类对不对</td>
-<td>让 AI 找出“看起来是抱怨其实是夸”的句子</td>
-<td>一周内拿到一份可信的痛点清单</td>
-</tr>
-<tr>
-<td>100–300w</td>
-<td>规则分拣（本站）+ 语义聚类（BERTopic）双轨，AI 只做命名与摘要</td>
-<td>人工标注集做准确率；每周新评论自动重跑</td>
-<td>换平台、换语言重测；故意塞入反讽句</td>
-<td>痛点 → MVP 的转化周期</td>
-</tr>
-<tr>
-<td>500w–千万</td>
-<td>做“差评雷达”产品：订阅制给独立开发者推送品类机会</td>
-<td>推送后 30 天内用户是否真的立项 / 收入</td>
-<td>反向验证：被推荐的机会有没有被免费工具迅速填满</td>
-<td>用户立项成功率 × 续费</td>
-</tr>
-<tr>
-<td>上亿</td>
-<td>评论数据 + 应用内行为数据形成品类级洞察平台，卖给工具公司与投资方</td>
-<td>预测的品类增长是否兑现</td>
-<td>数据合规审计、平台政策变化压力测试</td>
-<td>预测准确度 × 数据合规可持续</td>
-</tr>
-</tbody></table>
-<p>注：层级只是思维方式对照，不代表收入。</p>
-<h2>03 GitHub 仓库核验</h2>
-<p>核验时间 2026-12-17 14:24 上海时间；通过 GitHub 连接器逐个读取仓库信息与最新提交，串行、间隔 ≥1.1 秒。NOASSERTION 的仓库另读了 LICENSE 原文。分数是我按本方向需要打的，属于推断。</p>
-<p>权重：适配 40 / 协同 30 / 追踪恢复 20 / 维护许可 10。</p>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>仓库</th>
-<th>★</th>
-<th>许可证</th>
-<th>最新提交（上海时间）</th>
-<th>适配/协同/追踪/维护</th>
-<th>总分</th>
-<th>标注</th>
-<th>用途</th>
-<th>说明</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1</td>
-<td><a href="https://github.com/facundoolano/google-play-scraper">facundoolano/google-play-scraper</a></td>
-<td>3018</td>
-<td>MIT</td>
-<td>27d6af0 · 2026-10-18 07:37</td>
-<td>36 / 22 / 14 / 9</td>
-<td><strong>81</strong></td>
-<td>实测受限</td>
-<td>按应用抓取 Google Play 评论（排序、分页）</td>
-<td>t1：安装成功，reviews/sort 接口存在；未对 Google Play 发请求</td>
-</tr>
-<tr>
-<td>2</td>
-<td><a href="https://github.com/facundoolano/app-store-scraper">facundoolano/app-store-scraper</a></td>
-<td>1452</td>
-<td>MIT</td>
-<td>05d59c1 · 2025-07-28 02:09</td>
-<td>35 / 22 / 13 / 7</td>
-<td><strong>77</strong></td>
-<td>实测受限</td>
-<td>抓取 App Store 评论与评分分布</td>
-<td>t2：安装成功，reviews/ratings 接口存在；未发请求；最近提交 2025-07</td>
-</tr>
-<tr>
-<td>3</td>
-<td><a href="https://github.com/Hopding/pdf-lib">Hopding/pdf-lib</a></td>
-<td>8723</td>
-<td>MIT</td>
-<td>93dd36e · 2021-11-12 08:13</td>
-<td>34 / 24 / 12 / 4</td>
-<td><strong>74</strong></td>
-<td>实测通过</td>
-<td>纯 JS 本地合并/拆分/重排 PDF，文件不出设备</td>
-<td>t3：两份 PDF 合并为 5 页并重排，45ms，无网络；但最近提交 2021-11</td>
-</tr>
-<tr>
-<td>4</td>
-<td><a href="https://github.com/MaartenGr/BERTopic">MaartenGr/BERTopic</a></td>
-<td>8013</td>
-<td>MIT</td>
-<td>9036123 · 2026-08-27 22:19</td>
-<td>33 / 20 / 12 / 9</td>
-<td><strong>74</strong></td>
-<td>源码或文档可见</td>
-<td>评论语义聚类与主题命名</td>
-<td>依赖 torch，未在本次试跑</td>
-</tr>
-<tr>
-<td>5</td>
-<td><a href="https://github.com/alam00000/bentopdf">alam00000/bentopdf</a></td>
-<td>16729</td>
-<td>AGPL-3.0</td>
-<td>892157b · 2026-12-15 14:11</td>
-<td>30 / 22 / 14 / 7</td>
-<td><strong>73</strong></td>
-<td>源码或文档可见</td>
-<td>浏览器本地 PDF 工具箱，直接竞品</td>
-<td>AGPL-3.0，借思路不借代码</td>
-</tr>
-<tr>
-<td>6</td>
-<td><a href="https://github.com/Stirling-Tools/Stirling-PDF">Stirling-Tools/Stirling-PDF</a></td>
-<td>99045</td>
-<td>MIT+部分专有目录</td>
-<td>1df35be · 2026-12-17 04:09</td>
-<td>28 / 22 / 14 / 7</td>
-<td><strong>71</strong></td>
-<td>官方演示可见</td>
-<td>自托管 PDF 全家桶，说明“本地 PDF”需求真实</td>
-<td>MIT 主体 + proprietary/saas 目录另有许可（已读 LICENSE）</td>
-</tr>
-<tr>
-<td>7</td>
-<td><a href="https://github.com/p0deje/Maccy">p0deje/Maccy</a></td>
-<td>22722</td>
-<td>MIT</td>
-<td>4f63376 · 2026-12-06 23:50</td>
-<td>28 / 20 / 13 / 10</td>
-<td><strong>71</strong></td>
-<td>源码或文档可见</td>
-<td>macOS 本地剪贴板，轻量标杆</td>
-<td>未试跑</td>
-</tr>
-<tr>
-<td>8</td>
-<td><a href="https://github.com/iSoron/uhabits">iSoron/uhabits</a></td>
-<td>10523</td>
-<td>GPL-3.0</td>
-<td>82c1ff2 · 2026-10-22 11:22</td>
-<td>30 / 18 / 13 / 8</td>
-<td><strong>69</strong></td>
-<td>源码或文档可见</td>
-<td>Loop 习惯追踪：免费无广告的标杆</td>
-<td>GPL-3.0</td>
-</tr>
-<tr>
-<td>9</td>
-<td><a href="https://github.com/hluk/CopyQ">hluk/CopyQ</a></td>
-<td>12826</td>
-<td>GPL-3.0</td>
-<td>ea74466 · 2026-12-16 03:51</td>
-<td>26 / 20 / 14 / 8</td>
-<td><strong>68</strong></td>
-<td>源码或文档可见</td>
-<td>跨平台剪贴板，可加密本地</td>
-<td>GPL-3.0</td>
-</tr>
-<tr>
-<td>10</td>
-<td><a href="https://github.com/flameshot-org/flameshot">flameshot-org/flameshot</a></td>
-<td>31921</td>
-<td>GPL-3.0</td>
-<td>b791934 · 2026-12-16 19:32</td>
-<td>27 / 20 / 13 / 8</td>
-<td><strong>68</strong></td>
-<td>源码或文档可见</td>
-<td>截图 + 本地标注，竞品参照</td>
-<td>GPL-3.0</td>
-</tr>
-<tr>
-<td>11</td>
-<td><a href="https://github.com/ShareX/ShareX">ShareX/ShareX</a></td>
-<td>42340</td>
-<td>GPL-3.0</td>
-<td>9a806ca · 2026-11-30 08:33</td>
-<td>24 / 20 / 13 / 8</td>
-<td><strong>65</strong></td>
-<td>源码或文档可见</td>
-<td>Windows 截图神器，功能多到复杂</td>
-<td>GPL-3.0</td>
-</tr>
-<tr>
-<td>12</td>
-<td><a href="https://github.com/laurent22/joplin">laurent22/joplin</a></td>
-<td>57654</td>
-<td>AGPL-3.0-or-later</td>
-<td>46f308b · 2026-12-17 05:23</td>
-<td>24 / 20 / 14 / 7</td>
-<td><strong>65</strong></td>
-<td>源码或文档可见</td>
-<td>本地优先笔记，同步可选</td>
-<td>AGPL-3.0-or-later（子目录可另有许可）</td>
-</tr>
-<tr>
-<td>13</td>
-<td><a href="https://github.com/standardnotes/app">standardnotes/app</a></td>
-<td>6766</td>
-<td>AGPL-3.0</td>
-<td>9cd8ddc · 2026-12-05 11:59</td>
-<td>22 / 20 / 14 / 7</td>
-<td><strong>63</strong></td>
-<td>源码或文档可见</td>
-<td>端到端加密笔记，隐私卖点参照</td>
-<td>AGPL-3.0</td>
-</tr>
-<tr>
-<td>14</td>
-<td><a href="https://github.com/greenshot/greenshot">greenshot/greenshot</a></td>
-<td>5330</td>
-<td>GPL-3.0</td>
-<td>c51715c · 2026-12-17 04:24</td>
-<td>24 / 18 / 12 / 8</td>
-<td><strong>62</strong></td>
-<td>源码或文档可见</td>
-<td>Windows 轻量截图</td>
-<td>GPL-3.0</td>
-</tr>
-</tbody></table>
-<p>每仓一张图：media/repos/01.svg – 14.svg。三分支图：media/branches.svg。</p>
-<p><img src="media/branches.svg" alt="三分支图"></p>
-<h3>Top3 试跑</h3>
-<p>试跑时间 2026-12-17 14:27 上海时间，环境 Node v24，命令在 trials/ 下可复制重跑。</p>
-<table>
-<thead>
-<tr>
-<th>排名</th>
-<th>仓库</th>
-<th>试跑内容</th>
-<th>结果</th>
-<th>证据</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1</td>
-<td>google-play-scraper（npm 10.1.4）</td>
-<td>安装、加载模块、检查 reviews / sort 接口</td>
-<td><strong>实测受限</strong>：安装与接口都在（reviews、sort.NEWEST/RATING/HELPFULNESS）；<strong>没有对 Google Play 发任何请求</strong>——批量抓取第三方平台需要你确认条款与 robots.txt 后再做</td>
-<td>trials/t1_result.json</td>
-</tr>
-<tr>
-<td>2</td>
-<td>app-store-scraper（npm 0.18.0）</td>
-<td>同上，检查 reviews / ratings 接口</td>
-<td><strong>实测受限</strong>：接口都在；未发请求；仓库最近提交 2025-07，维护偏慢</td>
-<td>trials/t2_result.json</td>
-</tr>
-<tr>
-<td>3</td>
-<td>pdf-lib（npm 1.17.1）</td>
-<td>本地生成两份 PDF（3 页 + 2 页），合并后把最后一页移到最前</td>
-<td><strong>实测通过</strong>：5 页，45ms，全程无网络；pdftotext 确认首页为「B page 2」</td>
-<td>trials/t3_result.json、trials/out/merged.pdf</td>
-</tr>
-</tbody></table>
-<p>受限项的可复制命令（需你确认合规后自己运行；每次请求间隔 ≥3 秒，建议值）：</p>
-<pre><code class="language-bash">cd trials &amp;&amp; npm i google-play-scraper app-store-scraper
-node -e &quot;import(&#39;google-play-scraper&#39;).then(async m=&gt;{const g=m.default;const r=await g.reviews({appId:&#39;&lt;应用包名&gt;&#39;,lang:&#39;zh&#39;,country:&#39;cn&#39;,sort:g.sort.NEWEST,num:100});console.log(r.data.length)})&quot;
-node -e &quot;import(&#39;app-store-scraper&#39;).then(async m=&gt;{const s=m.default;const r=await s.reviews({id:&lt;应用数字ID&gt;,country:&#39;cn&#39;,sort:s.sort.RECENT,page:1});console.log(r.length)})&quot;
-</code></pre>
-<p>拿到评论后，复制 text 字段一行一条粘进分拣机即可。</p>
-<h3>最值得移植的机制</h3>
-<p><strong>“本地处理、文件不出设备”作为可验证承诺</strong>（pdf-lib 与 bentopdf 的做法）。它不是功能，而是信任机制：所有处理在浏览器内完成，页面可以被用户自己断网验证。本站分拣器照此实现：引擎源码由单测检查不含 fetch / XHR / WebSocket，断网后仍可用。第二值得移植的是 scraper 的“排序 + 分页 + 按语言国家过滤”参数设计，未来你手动导出评论时按同样字段整理。</p>
-<h2>04 第一性原理</h2>
-<table>
-<thead>
-<tr>
-<th>问题</th>
-<th>回答</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1 用户真正要什么？</td>
-<td>完成一件小事（合并 PDF、记个习惯），不被打断、不被收费吓到、不担心文件外泄。</td>
-</tr>
-<tr>
-<td>2 他们为什么还在抱怨？</td>
-<td>不是没有工具，而是好找的工具都在用订阅、广告、上传赚钱；好用的免费工具不好找或不够简单（推断）。</td>
-</tr>
-<tr>
-<td>3 最小可验证单元是什么？</td>
-<td>一个只做一件事的网页：打开 → 拖文件 → 30 秒完成 → 文件不出设备。</td>
-</tr>
-<tr>
-<td>4 哪些约束是真的？</td>
-<td>浏览器内存（大 PDF）、移动端文件访问、提醒必须靠系统通知（网页做不可靠提醒很难）。</td>
-</tr>
-<tr>
-<td>5 什么可以删掉？</td>
-<td>账号、同步、云端、团队协作、模板市场。</td>
-</tr>
-<tr>
-<td>6 竞争的真对手是谁？</td>
-<td>免费开源替代（PDF24、Loop、Maccy），不是 Adobe。要赢在“更好找、更简单、说清楚隐私”。</td>
-</tr>
-<tr>
-<td>7 怎么赚钱又不变成被抱怨的对象？</td>
-<td>核心免费 + 一次性买断的增强包（如批量、模板），价格 ¥18–38（建议值）；绝不订阅、不放广告。</td>
-</tr>
-</tbody></table>
-<p><strong>结论行动</strong>：先做「本地 PDF 合并 / 重排」单页（pdf-lib 已实测 5 页合并 45ms），配一页落地说明“文件不上传”；7 天看“想要”点击数，未过阈值就换到习惯追踪网页版。</p>
-<h2>05 建站说明</h2>
-<ul>
-<li>视觉风格：<strong>热敏小票（Thermal Receipt）</strong>——灰色桌面上一条锯齿边小票，等宽小票字、虚线分隔、荧光笔橙 / 青柠划线、红色印章。与 30 个副业站和其它对话站都不同，没有紫蓝渐变。</li>
-<li>交互工具：<strong>抱怨分拣机</strong>（index.html#tool）。粘贴评论（每行一条）→ 本地按 6 类关键词分拣（中英文，支持否定句排除）→ 打印成小票：各类计数、高频词、机会分（可调严重度 / 免费替代覆盖度 / 可做小程度）→ 选出的品类给 MVP 范围卡 → 导出 CSV。断网可用。</li>
-<li>图片：hero 与卡片分拣照片共 2 张，均为 AI 生成（页面已标注）；仓库卡、三分支图为代码生成 SVG。</li>
-<li>部署：main 与 gh-pages 两个分支，Pages 只从 gh-pages 提供，含 .nojekyll。</li>
-</ul>
-<h3>交付物：6 个机会卡</h3>
-<p>（竞品、抱怨、免费替代均来自用户 Grok 对话，未独立核验；“免费替代覆盖度”是我的判断，推断。）</p>
-<table>
-<thead>
-<tr>
-<th>品类</th>
-<th>主要抱怨类</th>
-<th>现有竞品（对话所列）</th>
-<th>免费替代</th>
-<th>免费替代覆盖度</th>
-<th>MVP 最小范围</th>
-<th>验证点（建议值）</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>习惯追踪</td>
-<td>订阅、繁琐</td>
-<td>Fabulous、Habitify、HabitKit 等</td>
-<td>Loop（Android，开源）</td>
-<td>0.6（iOS 端空缺）</td>
-<td>本地存储、20+ 习惯、补录昨天、连续天数、无广告</td>
-<td>7–14 天留存</td>
-</tr>
-<tr>
-<td>PDF 基础</td>
-<td>订阅、隐私、缺本地</td>
-<td>Acrobat、Smallpdf、iLovePDF 等</td>
-<td>PDF24、Stirling-PDF、BentoPDF</td>
-<td>0.7</td>
-<td>合并 / 拆分 / 重排 / 压缩，纯浏览器</td>
-<td>30 秒内完成一次合并</td>
-</tr>
-<tr>
-<td>极简待办</td>
-<td>复杂</td>
-<td>Notion、Todoist、TickTick</td>
-<td>系统提醒事项、Google Keep</td>
-<td>0.8</td>
-<td>今日视图、一键添加、本地</td>
-<td>1 分钟内建首个任务</td>
-</tr>
-<tr>
-<td>剪贴板</td>
-<td>隐私、订阅</td>
-<td>Paste 等</td>
-<td>Maccy、CopyQ</td>
-<td>0.8</td>
-<td>本地历史、搜索、敏感内容自动清理</td>
-<td>确认零上传</td>
-</tr>
-<tr>
-<td>截图标注</td>
-<td>隐私、繁琐</td>
-<td>CleanShot X、Snagit</td>
-<td>ShareX、Flameshot、Greenshot</td>
-<td>0.85</td>
-<td>截图 + 箭头 / 文字 / 打码，直接复制</td>
-<td>10 秒内完成</td>
-</tr>
-<tr>
-<td>轻量笔记</td>
-<td>复杂、缺本地</td>
-<td>Notion、Evernote</td>
-<td>Obsidian、Joplin、Apple Notes</td>
-<td>0.9</td>
-<td>本地 Markdown、毫秒搜索</td>
-<td>打开即写</td>
-</tr>
-</tbody></table>
-<h2>06 100× 分析（只分析，不改代码）</h2>
-<table>
-<thead>
-<tr>
-<th>放大 100 倍</th>
-<th>会先坏掉什么</th>
-<th>应对（分析）</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>评论从 30 条到 3 万条</td>
-<td>关键词规则召回下降，长尾说法漏判</td>
-<td>规则做第一遍粗分，未命中的进 BERTopic 语义聚类</td>
-</tr>
-<tr>
-<td>语言从中英到 10 种</td>
-<td>词典维护爆炸</td>
-<td>先机器翻译成英文再分拣，保留原文</td>
-</tr>
-<tr>
-<td>品类从 6 到 60</td>
-<td>人工判断免费替代覆盖度不可持续</td>
-<td>用“免费替代在榜数量 + 评分”自动估算</td>
-</tr>
-<tr>
-<td>工具用户从 10 到 1000</td>
-<td>浏览器内存撑不住大文件</td>
-<td>分批处理（已在三分支图的超时分支设计）</td>
-</tr>
-<tr>
-<td>数据源从手动粘贴到自动抓取</td>
-<td>平台条款与反爬，法律风险</td>
-<td>只用官方 API 或用户自有数据，不做批量抓取</td>
-</tr>
-<tr>
-<td>机会推送给 100 个开发者</td>
-<td>同一机会被挤爆</td>
-<td>推送时附“已有人在做”的信号</td>
-</tr>
-</tbody></table>
-<h2>07 20 个风险（对照 HMI 主线）</h2>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>风险</th>
-<th>对 HMI 主线影响</th>
-<th>处置</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1</td>
-<td>副业占用转岗准备时间</td>
-<td>高</td>
-<td>每周上限 4 小时（建议值）</td>
-</tr>
-<tr>
-<td>2</td>
-<td>做出来的工具与 HMI 无关</td>
-<td>中</td>
-<td>同一分拣机拿去拆车机 App 差评，作品集可用</td>
-</tr>
-<tr>
-<td>3</td>
-<td>对话统计未核实就引用</td>
-<td>中</td>
-<td>全部标“未独立核验”，不在对外文案里引用</td>
-</tr>
-<tr>
-<td>4</td>
-<td>抓取平台违反条款</td>
-<td>高</td>
-<td>不抓取；手动导出或官方 API</td>
-</tr>
-<tr>
-<td>5</td>
-<td>关键词分拣准确率被高估</td>
-<td>中</td>
-<td>示例集是自写的，真实数据需重测</td>
-</tr>
-<tr>
-<td>6</td>
-<td>反讽、否定句误判</td>
-<td>中</td>
-<td>已加否定词表，仍会漏，需人工复核</td>
-</tr>
-<tr>
-<td>7</td>
-<td>免费替代覆盖度主观</td>
-<td>中</td>
-<td>标推断，定期复评</td>
-</tr>
-<tr>
-<td>8</td>
-<td>免费开源工具太强，做了没人用</td>
-<td>高</td>
-<td>选 iOS / 网页端空缺处</td>
-</tr>
-<tr>
-<td>9</td>
-<td>pdf-lib 2021 年后无提交</td>
-<td>中</td>
-<td>关注 fork，或换库</td>
-</tr>
-<tr>
-<td>10</td>
-<td>AGPL 代码误用（bentopdf、joplin）</td>
-<td>中</td>
-<td>只借思路，不复制代码</td>
-</tr>
-<tr>
-<td>11</td>
-<td>本地处理大文件崩溃</td>
-<td>中</td>
-<td>设文件大小上限，超限提示</td>
-</tr>
-<tr>
-<td>12</td>
-<td>一次性买断收入低</td>
-<td>中</td>
-<td>当作作品集 + 流量入口，不靠它吃饭</td>
-</tr>
-<tr>
-<td>13</td>
-<td>用户不信“文件不上传”</td>
-<td>中</td>
-<td>提供断网自测说明</td>
-</tr>
-<tr>
-<td>14</td>
-<td>习惯追踪提醒在网页上不可靠</td>
-<td>中</td>
-<td>MVP 不承诺提醒，或用 PWA 通知并说明限制</td>
-</tr>
-<tr>
-<td>15</td>
-<td>竞品快速降价</td>
-<td>低</td>
-<td>不以价格为卖点</td>
-</tr>
-<tr>
-<td>16</td>
-<td>个人信息出现在导入评论里</td>
-<td>中</td>
-<td>工具不上传；导出前提示打码</td>
-</tr>
-<tr>
-<td>17</td>
-<td>精力分散到 6 个品类</td>
-<td>高</td>
-<td>一次只验证 1 个</td>
-</tr>
-<tr>
-<td>18</td>
-<td>小红书引流规则变化</td>
-<td>低</td>
-<td>同步放 GitHub Pages 与即刻</td>
-</tr>
-<tr>
-<td>19</td>
-<td>维护断档</td>
-<td>低</td>
-<td>纯前端、无后端，半年后仍可运行</td>
-</tr>
-<tr>
-<td>20</td>
-<td>被当成“又一个 AI 工具站”</td>
-<td>中</td>
-<td>页面讲清楚手工规则 + 可验证隐私，不吹 AI</td>
-</tr>
-</tbody></table>
-<h2>08 20 个心智模型 + 额外模型</h2>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>模型</th>
-<th>用法</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>1</td>
-<td>待办任务理论（JTBD）</td>
-<td>用户要“合并完 PDF”，不是要“PDF 软件”</td>
-</tr>
-<tr>
-<td>2</td>
-<td>逆向思维</td>
-<td>先找用户最恨什么（订阅、上传），反着做</td>
-</tr>
-<tr>
-<td>3</td>
-<td>帕累托</td>
-<td>6 类里订阅和隐私占大头（在示例集里）</td>
-</tr>
-<tr>
-<td>4</td>
-<td>机会成本</td>
-<td>每个品类只给 7 天</td>
-</tr>
-<tr>
-<td>5</td>
-<td>护城河</td>
-<td>小工具没有护城河，靠“可信 + 好找”</td>
-</tr>
-<tr>
-<td>6</td>
-<td>信任即产品</td>
-<td>断网可用就是最强卖点</td>
-</tr>
-<tr>
-<td>7</td>
-<td>奥卡姆剃刀</td>
-<td>删掉账号与同步</td>
-</tr>
-<tr>
-<td>8</td>
-<td>最小可行产品</td>
-<td>一页一个功能</td>
-</tr>
-<tr>
-<td>9</td>
-<td>证伪</td>
-<td>设阈值，未过就换方向</td>
-</tr>
-<tr>
-<td>10</td>
-<td>幸存者偏差</td>
-<td>差评多的产品往往也是用户最多的产品</td>
-</tr>
-<tr>
-<td>11</td>
-<td>基率</td>
-<td>大多数小工具没有收入，先当资产</td>
-</tr>
-<tr>
-<td>12</td>
-<td>二阶效应</td>
-<td>免费 → 流量 → 作品集 → 转岗</td>
-</tr>
-<tr>
-<td>13</td>
-<td>激励</td>
-<td>订阅制让厂商有动力加付费墙，这是抱怨的根源</td>
-</tr>
-<tr>
-<td>14</td>
-<td>损失厌恶</td>
-<td>用户更怕被扣费，而不是想省钱</td>
-</tr>
-<tr>
-<td>15</td>
-<td>认知负荷</td>
-<td>功能越多越被骂复杂</td>
-</tr>
-<tr>
-<td>16</td>
-<td>能力圈</td>
-<td>你擅长网页交互，不碰原生桌面开发</td>
-</tr>
-<tr>
-<td>17</td>
-<td>复利</td>
-<td>分拣词典越用越准</td>
-</tr>
-<tr>
-<td>18</td>
-<td>林迪效应</td>
-<td>“不上传、无广告”的需求长期存在</td>
-</tr>
-<tr>
-<td>19</td>
-<td>漏斗</td>
-<td>访问 → 想要 → 留邮箱</td>
-</tr>
-<tr>
-<td>20</td>
-<td>反脆弱</td>
-<td>纯前端无服务器，平台关停也不影响</td>
-</tr>
-<tr>
-<td>额外</td>
-<td>卡诺模型</td>
-<td>“无广告”是基本型，做好不加分，做差扣大分</td>
-</tr>
-<tr>
-<td>额外</td>
-<td>霍布森选择</td>
-<td>用户只能在“订阅”和“难用的免费”里选，这是空位</td>
-</tr>
-</tbody></table>
-<h2>09 五轮去 AI 味</h2>
-<p>详见 iterations/ROUND_LOG.md。</p>
-<ul>
-<li><strong>R1｜2026-12-17 14:34</strong>：分拣引擎误判。“uploads my files” 被算成广告（ads 是 uploads 的子串）；“找不到取消入口”被算成功能复杂</li>
-<li><strong>R2｜2026-12-17 14:45</strong>：「先做这个」红章压在“30 条 / 4 条”数字上，读不清</li>
-<li><strong>R3｜2026-12-17 14:45</strong>：6 条计数条起点参差不齐（“功能过度复杂”和“广告过多”字数不同，条从不同位置开始），像没对齐的机打小票</li>
-<li><strong>R4｜2026-12-17 14:46</strong>：系数表第一列“功能过度复杂”“缺少本地版本”被挤成两行，滑块行高不一致</li>
-<li><strong>R5｜2026-12-17 14:56</strong>：报告里机会卡表和试跑表的第一列被挤成竖排（“习惯 / 追踪”“PDF / 基础”）；仓库卡 SVG 的总分压住分项数字</li>
-</ul>
-<p><a id="verify"></a></p>
-<h2>10 验证（#verify）</h2>
-<p>更新于 2026-12-17 14:47 上海时间。本节只放验证结果，命令都可复制重跑。</p>
-<table>
-<thead>
-<tr>
-<th>项</th>
-<th>结果</th>
-<th>命令 / 证据</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>引擎单测</td>
-<td>14 / 14 通过</td>
-<td>node tests/*.test.cjs → tests/unit_result.json</td>
-</tr>
-<tr>
-<td>交互测试（本地）</td>
-<td>14 / 14 通过</td>
-<td>node tests/ui.cjs <a href="http://localhost:PORT/">http://localhost:PORT/</a> → tests/ui_result.json</td>
-</tr>
-<tr>
-<td>交互测试（线上）</td>
-<td>14 / 14 通过</td>
-<td>node tests/ui.cjs <a href="https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/">https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/</a></td>
-</tr>
-<tr>
-<td>Top3 试跑 t1（google-play-scraper）</td>
-<td>实测受限</td>
-<td>trials/t1_result.json</td>
-</tr>
-<tr>
-<td>Top3 试跑 t2（app-store-scraper）</td>
-<td>实测受限</td>
-<td>trials/t2_result.json</td>
-</tr>
-<tr>
-<td>Top3 试跑 t3（pdf-lib）</td>
-<td>实测通过</td>
-<td>trials/t3_result.json</td>
-</tr>
-<tr>
-<td>部署</td>
-<td>main 6509c97 · gh-pages 6509c97（首版；本节更新为第二次提交，哈希见 git log）（Pages 只从 gh-pages 提供，含 .nojekyll）</td>
-<td>GitHub 连接器 pushFiles（整批一次提交，未逐文件上传）</td>
-</tr>
-</tbody></table>
-<h3>curl HEAD</h3>
-<pre><code># curl -sI，2026-12-17 14:47 上海时间
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/.nojekyll
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/index.html
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/app.js
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/styles.css
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/report.md
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/README.md
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/LICENSE
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/iterations/ROUND_LOG.md
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/branches.svg
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/hero-ai.svg
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/sketch-ai.svg
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/repos/01.svg
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/samples/verified-repos.json
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/lib/sorter.js
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/data/opps.js
-200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/data/samples.js
-</code></pre>
-<h3>说明</h3>
-<ul>
-<li>插图为二进制 JPEG，连接器只能推送文本，所以把压缩后的图以 data URI 包进 media/hero-ai.svg、media/sketch-ai.svg（仍是同一张 AI 生成图）；原图与截图保留在本地 /workspace/chat-sites/06-complaint-cluster-local-tools/，没有上传。</li>
-<li>GitHub 读取（仓库核验）走连接器，无法直接套 shell 的 flock，改为同一单元内串行、每次间隔 ≥1.1 秒；推送期间由后台进程持有 /tmp/sidebiz-github.lock 与 /tmp/sidebiz-push.lock，浏览器测试套 /tmp/sidebiz-browser.lock。</li>
-<li>trials/node_modules 未推送；重跑请先 npm i。</li>
-</ul>
-</article>
-<div class="foot"><div>*** 谢谢惠顾 · 不收订阅 · 不放广告 ***</div><div class="barcode" aria-hidden="true"></div><div><a href="report.md">report.md</a> · <a href="iterations/ROUND_LOG.md">ROUND_LOG</a> · 代码 MIT</div></div>
+<header class="site-nav" id="siteNav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="抱怨小票 首页">
+      <span class="brand-mark"><svg class="ico"><use href="#i-receipt"/></svg></span>
+      <span class="brand-name">抱怨小票</span>
+      <span class="brand-tag">CH-06</span>
+    </a>
+    <nav class="nav-links" aria-label="页面章节">
+      <a href="#observe" data-nav="observe">观察</a>
+      <a href="#tool" data-nav="tool">分拣机</a>
+      <a href="#opportunity" data-nav="opportunity">机会</a>
+      <a href="#global" data-nav="global">全球坐标</a>
+      <a href="#verify" data-nav="verify">核验</a>
+      <a href="#report" data-nav="report">底稿</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="nav-gh" href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools" target="_blank" rel="noopener" aria-label="GitHub 源码">
+        <svg class="ico ico-fill"><use href="#i-github"/></svg><span>源码</span>
+      </a>
+      <button class="nav-menu" id="navToggle" type="button" aria-label="打开目录" aria-expanded="false" aria-controls="mobileMenu">
+        <svg class="ico ico-menu"><use href="#i-menu"/></svg>
+        <svg class="ico ico-close"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <a href="#observe">01 观察</a>
+    <a href="#tool">02 分拣机</a>
+    <a href="#opportunity">03 机会</a>
+    <a href="#global">04 全球坐标</a>
+    <a href="#verify">05 仓库核验</a>
+    <a href="#report">06 完整报告</a>
+    <a href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools" target="_blank" rel="noopener">GitHub 源码 ↗</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- 00 · Cover -->
+  <section class="hero slide" id="hero" data-slide="00" data-label="封面">
+    <div class="hero-bg" aria-hidden="true"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i></div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow" data-reveal><span class="pulse-dot"></span>对话 06 · 用户抱怨聚类与本地小工具机会</div>
+        <h1 data-reveal style="--d:1">用户骂得最多的，<br>往往是一个<br><span class="hero-em">更简单的工具。</span></h1>
+        <p class="hero-lede" data-reveal style="--d:2">把差评粘进来，本地分成 6 类抱怨、算出机会分，再把最值得做的那个小工具写成一张可验证的范围卡。</p>
+        <div class="hero-cta" data-reveal style="--d:3">
+          <a class="btn btn-primary btn-lg" href="#tool">开始分拣<svg class="ico"><use href="#i-arrow-down"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#global">看全球坐标<svg class="ico"><use href="#i-arrow-right"/></svg></a>
+        </div>
+        <ul class="hero-proof" data-reveal style="--d:4">
+          <li><svg class="ico"><use href="#i-shield"/></svg>100% 浏览器本地</li>
+          <li><svg class="ico"><use href="#i-wifi-off"/></svg>断网可用</li>
+          <li><svg class="ico"><use href="#i-file"/></svg>30 条自写示例</li>
+        </ul>
+      </div>
+
+      <div class="hero-stage" data-reveal style="--d:2" role="img" aria-label="抱怨小票示例结果预览：30 条示例评论分成 6 类，最高占比为订阅昂贵 20%，机会分最高为 6.5。">
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="stage-chip chip-a">
+          <span class="chip-ico"><svg class="ico"><use href="#i-shield"/></svg></span>
+          <div><b>0</b> 网络请求<small>引擎没有上传代码</small></div>
+        </div>
+        <div class="stage-chip chip-b">
+          <span class="chip-ico"><svg class="ico"><use href="#i-zap"/></svg></span>
+          <div><b>45 ms</b><small>pdf-lib · 5 页合并</small></div>
+        </div>
+        <div class="stage-card" id="heroCard">
+          <div class="stage-top">
+            <div class="stage-id">
+              <span class="mini-mark"><svg class="ico"><use href="#i-receipt"/></svg></span>
+              <div><b>抱怨小票</b><small>NO. CH-06 · 本地生成</small></div>
+            </div>
+            <span class="live-pill"><i></i>示例数据</span>
+          </div>
+          <div class="stage-section-h"><span>6 类抱怨分布</span><span>30 条评论</span></div>
+          <div class="hero-bars" id="heroBars"></div>
+          <div class="stage-footer">
+            <div><small>机会分 Top 1</small><b id="heroTop">订阅昂贵 → 习惯追踪</b></div>
+            <span class="score-orb" id="heroScore">6.5</span>
+          </div>
+        </div>
+        <div class="stage-caption">示例输出 · 由页面里的分拣引擎实时生成</div>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#observe" aria-label="向下浏览"><span></span></a>
+  </section>
+
+  <!-- 01 · Observe -->
+  <section class="slide section" id="observe" data-slide="01" data-label="观察">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <div class="sec-kicker"><span>01</span>观察 · THE SIGNAL</div>
+        <h2>差评里反复出现的，<br>其实是 <span class="text-amber">6 件事</span>。</h2>
+        <p class="sec-lede">30 条自写示例评论，中英混合，含 4 条正面评价。分拣引擎用关键词与否定词表在本地完成分类，不调用任何模型或网络。</p>
+      </header>
+
+      <div class="observe-grid">
+        <article class="card card-chart" data-reveal>
+          <div class="card-head">
+            <div><span class="card-label">抱怨分布</span><h3>30 条评论，落在哪里</h3></div>
+            <span class="legend-pill"><i></i>示例集 · 非真实用户数据</span>
+          </div>
+          <div class="chart-list" id="observeChart"></div>
+          <div class="chart-foot">
+            <span>按命中条数排序；一条评论可能命中多类，所以占比之和会超过 100%。</span>
+            <span class="chart-total">6 类 · 30 条样本</span>
+          </div>
+        </article>
+
+        <div class="observe-side">
+          <article class="card stat-card stat-accent" data-reveal style="--d:1">
+            <div class="stat-top"><span class="card-label">最高占比</span><span class="chip chip-coral">#1</span></div>
+            <div class="stat-main"><strong data-count="20">20</strong><span>%</span></div>
+            <h3>订阅昂贵</h3>
+            <p>6 / 30 条评论提到订阅、续费、付费墙或自动扣费。</p>
+            <div class="mini-meter"><i style="--w:100%;--c:var(--c-coral)"></i></div>
+          </article>
+          <article class="card stat-card" data-reveal style="--d:2">
+            <div class="stat-top"><span class="card-label">未命中</span><span class="chip chip-green">不是抱怨</span></div>
+            <div class="stat-main"><strong data-count="4">4</strong><span>条</span></div>
+            <h3>夸奖与其它</h3>
+            <p>否定句被排除：「没有广告，界面干净」「完全本地，不上传，很好用」。</p>
+          </article>
+          <article class="card quote-card" data-reveal style="--d:3">
+            <span class="card-label">评论原话 · 自写示例</span>
+            <blockquote>“取消订阅藏在五层菜单里，找不到取消入口。”</blockquote>
+            <div class="quote-meta"><span class="quote-dot" style="--c:var(--c-coral)"></span>命中 2 类：订阅昂贵 · 操作繁琐</div>
+          </article>
+        </div>
+      </div>
+
+      <div class="cluster-strip" id="clusterStrip" data-reveal></div>
+    </div>
+  </section>
+
+  <!-- 02 · Tool -->
+  <section class="slide section section-tool" id="tool" data-slide="02" data-label="分拣机">
+    <div class="wrap">
+      <header class="sec-head sec-head-row" data-reveal>
+        <div>
+          <div class="sec-kicker"><span>02</span>分拣机 · THE TOOL</div>
+          <h2>把差评粘进来，<br>当场看清<span class="text-blue">机会</span>。</h2>
+        </div>
+        <p class="sec-lede">粘贴评论，每行一条。按 6 类关键词本地分拣，算机会分，给出 MVP 范围。没有上传代码，可以先断网再试。</p>
+      </header>
+
+      <ol class="pipeline" data-reveal aria-label="分拣流程">
+        <li><span>1</span><div><b>粘贴评论</b><small>每行一条 · 中英混合</small></div></li>
+        <li><span>2</span><div><b>本地分拣</b><small>关键词 + 否定词表</small></div></li>
+        <li><span>3</span><div><b>机会分排序</b><small>占比 × 严重度 × 空间 × 可做小</small></div></li>
+        <li><span>4</span><div><b>MVP 范围卡</b><small>最小验证 · 导出 CSV</small></div></li>
+      </ol>
+
+      <div class="sorter-shell" data-reveal>
+        <div class="sorter-input">
+          <div class="pane-head">
+            <div><span class="card-label">评论输入</span><h3>每行一条差评</h3></div>
+            <span class="count-badge" id="inputCount">0 行</span>
+          </div>
+          <textarea id="s-in" spellcheck="false" aria-label="评论输入" placeholder="把应用商店差评、问卷开放题或社区吐槽粘进来，每行一条……"></textarea>
+          <div class="row action-row">
+            <button class="btn btn-primary" id="s-run" type="button"><svg class="ico ico-fill"><use href="#i-play"/></svg>打印小票</button>
+            <button class="btn btn-ghost btn-sm" id="s-sample" type="button">载入示例</button>
+            <button class="btn btn-ghost btn-sm" id="s-clear" type="button">清空</button>
+            <button class="btn btn-ghost btn-sm" id="s-csv" type="button"><svg class="ico"><use href="#i-download"/></svg>导出 CSV</button>
+          </div>
+          <div class="privacy-note">
+            <span class="privacy-ico"><svg class="ico"><use href="#i-shield"/></svg></span>
+            <div><b>所有处理都在本页完成</b><p>没有上传代码，断网后结果一致。示例评论为自写，不是真实用户评论。</p></div>
+          </div>
+          <div class="knobs-wrap">
+            <button class="knobs-toggle" id="knobs-toggle" type="button" aria-expanded="false" aria-controls="s-knobs-panel">
+              <span class="knobs-title"><svg class="ico"><use href="#i-sliders"/></svg>调整机会分系数</span>
+              <small>6 类 × 3 个建议值</small>
+              <svg class="ico knobs-chevron"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="knobs-panel" id="s-knobs-panel" hidden>
+              <div class="knobs-head"><span>聚类</span><span>严重度</span><span>免费覆盖</span><span>可做小</span></div>
+              <div id="s-knobs" class="knobs-body"></div>
+              <p class="formula">机会分 = 占比 × 严重度 × (1 − 免费替代覆盖度) × 可做小。系数全部为建议值（推断），可拖动。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="sorter-output">
+          <div class="result-card" id="s-slip" aria-live="polite"><div class="ttl">— 等待输入 —</div></div>
+          <div class="mvp-card" id="s-mvp" hidden></div>
+          <div class="miss" id="s-miss"></div>
+        </div>
+      </div>
+
+      <div class="read-grid">
+        <article class="read-card" data-reveal><span class="read-num">01</span><h3>占比高 ≠ 机会大</h3><p>还要乘上严重度、免费替代覆盖度和「能不能做小」。</p></article>
+        <article class="read-card" data-reveal style="--d:1"><span class="read-num">02</span><h3>覆盖度是刹车</h3><p>免费替代越强，机会分越低：不要和 Loop、PDF24 硬碰硬。</p></article>
+        <article class="read-card" data-reveal style="--d:2"><span class="read-num">03</span><h3>系数可以质疑</h3><p>打开「调整机会分系数」自己拖动，看排序怎么变。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Opportunity -->
+  <section class="slide section" id="opportunity" data-slide="03" data-label="机会">
+    <div class="wrap">
+      <header class="sec-head sec-head-row" data-reveal>
+        <div>
+          <div class="sec-kicker"><span>03</span>机会 · THE BET</div>
+          <h2>分数只是入口，<br><span class="text-mint">范围</span>才是答案。</h2>
+        </div>
+        <p class="sec-lede">6 个候选品类，对应 6 种抱怨。数值为建议值，排序会随系数变化；真正可以开工的是下面每张卡里的 MVP 范围。</p>
+      </header>
+
+      <article class="verdict-card" data-reveal>
+        <div class="verdict-main">
+          <span class="card-label">报告结论 · 先做这个</span>
+          <h3>本地 PDF 合并 / 重排</h3>
+          <p>pdf-lib 已实测：两份 PDF 合并成 5 页并重排，45ms，全程无网络。纯前端、无账号、无上传，是最适合一个人先验证的单页工具。</p>
+          <div class="verdict-actions">
+            <a class="btn btn-primary" href="https://github.com/Hopding/pdf-lib" target="_blank" rel="noopener">看 pdf-lib<svg class="ico"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="btn btn-ghost" href="report.html#ch04">为什么是它<svg class="ico"><use href="#i-arrow-right"/></svg></a>
+          </div>
+        </div>
+        <div class="verdict-stats">
+          <div><strong>45<small>ms</small></strong><span>5 页合并重排</span></div>
+          <div><strong>0</strong><span>网络请求</span></div>
+          <div><strong>7<small>天</small></strong><span>≥30 次「想要」点击 / ≥10 个邮箱</span></div>
+        </div>
+      </article>
+
+      <div class="opps-grid" id="oppsGrid"></div>
+      <p class="footnote">注：机会分按示例集默认系数计算；MVP、验证点、免费替代来自原始对话与执行者判断，属建议值 / 推断，未独立核验。</p>
+    </div>
+  </section>
+
+  <!-- 04 · Global -->
+  <section class="slide section" id="global" data-slide="04" data-label="全球坐标">
+    <div class="wrap">
+      <header class="sec-head sec-head-row" data-reveal>
+        <div>
+          <div class="sec-kicker"><span>04</span>全球坐标 · THE CONTEXT</div>
+          <h2>世界正在把工具<br><span class="text-blue">搬回本地</span>。</h2>
+        </div>
+        <p class="sec-lede">这不是一个孤立的点子。23 个真实 GitHub 项目、3 条全球信号，说明「本地、隐私、免订阅」已经是一条清晰的产品路线。</p>
+      </header>
+
+      <div class="signals-grid">
+        <article class="signal-card signal-wide" data-reveal style="--c:var(--c-blue)">
+          <div class="signal-top"><span class="signal-tag">LOCAL-FIRST · 2019</span><span class="signal-src">Ink &amp; Switch</span></div>
+          <h3>“本地副本才是主副本。”</h3>
+          <p>Kleppmann 等人提出本地优先软件的 7 项理想：无等待、网络可选、隐私默认、长期可用、用户拥有最终控制权。今天的本地 PDF、离线笔记与自托管工具都在兑现它。</p>
+          <a href="https://www.inkandswitch.com/local-first/" target="_blank" rel="noopener">阅读原文<svg class="ico"><use href="#i-arrow-up-right"/></svg></a>
+        </article>
+        <article class="signal-card" data-reveal style="--d:1;--c:var(--c-coral)">
+          <div class="signal-top"><span class="signal-tag">SUBSCRIPTION · 2025</span><span class="signal-src">RevenueCat</span></div>
+          <div class="signal-big">近 <strong>30%</strong></div>
+          <p>年订阅在首月就被取消。样本覆盖 75,000 个订阅应用；首月是取消高峰，「简单、可预期、不绑架」仍是空位。</p>
+          <a href="https://www.revenuecat.com/state-of-subscription-apps-2025/" target="_blank" rel="noopener">查看报告<svg class="ico"><use href="#i-arrow-up-right"/></svg></a>
+        </article>
+        <article class="signal-card signal-dark" data-reveal style="--d:2;--c:var(--c-mint)">
+          <div class="signal-top"><span class="signal-tag">OPEN SOURCE · 2026</span><span class="signal-src">GitHub API</span></div>
+          <div class="signal-big"><strong id="repoTotalStars">64.4 万</strong><small>stars</small></div>
+          <p><span id="repoTotalCount">23</span> 个相关项目，4 条路线。不是概念验证：它们正在被真实用户使用、提交与维护。</p>
+          <a href="#repoGrid">看星图<svg class="ico"><use href="#i-arrow-down"/></svg></a>
+        </article>
+      </div>
+
+      <div class="repo-head" data-reveal>
+        <div><span class="card-label">GitHub 星图</span><h3>23 个真实项目，按路线看</h3></div>
+        <div class="track-tabs" id="trackTabs" role="group" aria-label="按路线筛选"></div>
+      </div>
+      <div class="repo-grid" id="repoGrid"></div>
+      <p class="footnote" id="repoNote">stars、许可证与最近更新时间由 GitHub REST API 于 2026-12-17 实时读取；星数会继续变化。点击卡片打开对应仓库。</p>
+
+      <div class="craft-row" data-reveal>
+        <div class="craft-copy">
+          <span class="card-label">CRAFT · 设计基准</span>
+          <h3>像 Apple 一样克制，按 GitHub 高星规范落地。</h3>
+          <p>对照 GitHub 高星设计系统与组件库，整理 50 条可执行准则；界面只使用系统字体、本地资源与克制动效，不堆装饰。</p>
+          <a href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools/blob/main/DESIGN_NOTES.md" target="_blank" rel="noopener">阅读 50 条设计准则<svg class="ico"><use href="#i-arrow-up-right"/></svg></a>
+        </div>
+        <div class="craft-chips" role="list" aria-label="设计参考">
+          <a role="listitem" href="https://developer.apple.com/design/human-interface-guidelines/" target="_blank" rel="noopener"><b>Apple HIG</b><span>原则 · 层级 · 动效</span></a>
+          <a role="listitem" href="https://github.com/shadcn-ui/ui" target="_blank" rel="noopener"><b>shadcn/ui</b><span>★ 130,869</span></a>
+          <a role="listitem" href="https://github.com/radix-ui/primitives" target="_blank" rel="noopener"><b>Radix Primitives</b><span>★ 19,828</span></a>
+          <a role="listitem" href="https://github.com/lucide-icons/lucide" target="_blank" rel="noopener"><b>Lucide</b><span>★ 26,577</span></a>
+          <a role="listitem" href="https://github.com/motiondivision/motion" target="_blank" rel="noopener"><b>Motion</b><span>★ 36,836</span></a>
+          <a role="listitem" href="https://github.com/primer/react" target="_blank" rel="noopener"><b>GitHub Primer</b><span>★ 3,958</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Verify -->
+  <section class="slide section" id="verify" data-slide="05" data-label="核验">
+    <div class="wrap">
+      <header class="sec-head sec-head-row" data-reveal>
+        <div>
+          <div class="sec-kicker"><span>05</span>仓库核验 · THE PROOF</div>
+          <h2>14 个仓库，<br><span class="text-green">1 个</span>端到端跑通。</h2>
+        </div>
+        <p class="sec-lede">按「适配 40 / 协同 30 / 追踪恢复 20 / 维护许可 10」打分，再按合规边界试跑 Top 3。分数是推断，试跑结果和证据可复现。</p>
+      </header>
+
+      <div class="proof-stats">
+        <div class="proof-stat" data-reveal><strong>14</strong><span>个仓库完成核验</span></div>
+        <div class="proof-stat" data-reveal style="--d:1"><strong class="text-green">1</strong><span>端到端实测通过</span></div>
+        <div class="proof-stat" data-reveal style="--d:2"><strong class="text-amber">2</strong><span>接口可用 · 实测受限</span></div>
+        <div class="proof-stat" data-reveal style="--d:3"><strong class="text-blue">45<small>ms</small></strong><span>5 页合并重排耗时</span></div>
+      </div>
+
+      <div class="trials-grid">
+        <article class="trial-card trial-pass" data-reveal>
+          <div class="trial-top"><span class="trial-rank">Top 3 · #1</span><span class="status-pill status-pass">实测通过</span></div>
+          <h3>pdf-lib <small>npm 1.17.1</small></h3>
+          <p>本地生成两份 PDF（3 页 + 2 页），合并后把最后一页移到最前。</p>
+          <div class="trial-result"><strong>5 页 · 45ms</strong><span>全程无网络；pdftotext 确认首页为「B page 2」。</span></div>
+          <div class="trial-foot"><span class="mono">trials/t3_result.json</span><span class="status-note">唯一端到端跑通</span></div>
+        </article>
+        <article class="trial-card trial-limited" data-reveal style="--d:1">
+          <div class="trial-top"><span class="trial-rank">Top 3 · #2</span><span class="status-pill status-limited">实测受限</span></div>
+          <h3>google-play-scraper <small>npm 10.1.4</small></h3>
+          <p>安装、加载模块、检查 reviews / sort 接口是否存在。</p>
+          <div class="trial-result"><strong>接口可用</strong><span>未对 Google Play 发任何请求；批量抓取需先确认平台条款与 robots.txt。</span></div>
+          <div class="trial-foot"><span class="mono">trials/t1_result.json</span><span class="status-note">合规边界内验证</span></div>
+        </article>
+        <article class="trial-card trial-limited" data-reveal style="--d:2">
+          <div class="trial-top"><span class="trial-rank">Top 3 · #3</span><span class="status-pill status-limited">实测受限</span></div>
+          <h3>app-store-scraper <small>npm 0.18.0</small></h3>
+          <p>检查 reviews / ratings 接口与维护状态。</p>
+          <div class="trial-result"><strong>接口可用 · 维护偏慢</strong><span>未发请求；仓库最近提交停在 2025-07。</span></div>
+          <div class="trial-foot"><span class="mono">trials/t2_result.json</span><span class="status-note">仅作线索工具</span></div>
+        </article>
+      </div>
+
+      <div class="table-card" data-reveal>
+        <div class="table-head">
+          <div><span class="card-label">核验明细</span><h3>14 个仓库 · 加权总分</h3></div>
+          <span class="chip">按总分排序 · 分数为推断</span>
+        </div>
+        <div class="table-scroll">
+          <table class="repo-table">
+            <thead><tr><th>#</th><th>仓库</th><th>Stars</th><th>许可证</th><th>总分（推断）</th><th>标注</th><th>用途</th></tr></thead>
+            <tbody id="verifyTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="verify-foot" data-reveal>
+        <span><i class="status-dot dot-green"></i>引擎单测 14 / 14 通过</span>
+        <span><i class="status-dot dot-green"></i>引擎源码无网络调用</span>
+        <span><i class="status-dot dot-blue"></i><a href="trials/TRIALS.md">试跑记录</a></span>
+        <span><i class="status-dot dot-blue"></i><a href="report.html#verify">完整验证记录</a></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Report -->
+  <section class="slide section section-report" id="report" data-slide="06" data-label="底稿">
+    <div class="wrap">
+      <header class="sec-head" data-reveal>
+        <div class="sec-kicker"><span>06</span>完整报告 · THE NOTES</div>
+        <h2>把推理也摊开，<br>给你自己判断。</h2>
+        <p class="sec-lede">十项原始报告、五轮去 AI 味记录、20 个风险与 20 个心智模型，全部保留。主线网站负责快速看懂，底稿负责可追溯。</p>
+      </header>
+
+      <div class="report-grid">
+        <a class="report-card" href="report.html#ch01" data-reveal><span>01</span><h3>需求重写</h3><p>专家 4 问、5 条重写需求，以及与 HMI 主线的关系。</p></a>
+        <a class="report-card" href="report.html#ch02" data-reveal style="--d:1"><span>02</span><h3>年薪分层 AI 思维</h3><p>四个层级怎么用 AI、怎么评估、怎么对抗检查。</p></a>
+        <a class="report-card" href="report.html#ch03" data-reveal style="--d:2"><span>03</span><h3>GitHub 仓库核验</h3><p>14 个仓库的权重、Top 3 试跑与可复现命令。</p></a>
+        <a class="report-card" href="report.html#ch04" data-reveal style="--d:3"><span>04</span><h3>第一性原理</h3><p>7 个问题，推出「先做本地 PDF 合并 / 重排」。</p></a>
+        <a class="report-card" href="report.html#ch05" data-reveal style="--d:4"><span>05</span><h3>建站说明</h3><p>设计取舍、工具说明与 6 个机会卡全表。</p></a>
+        <a class="report-card" href="report.html#ch06" data-reveal><span>06</span><h3>100× 分析</h3><p>评论、语言、品类、用户放大 100 倍后先坏什么。</p></a>
+        <a class="report-card" href="report.html#ch07" data-reveal style="--d:1"><span>07</span><h3>20 个风险</h3><p>对照 HMI 主线的影响与处置，全部列出。</p></a>
+        <a class="report-card" href="report.html#ch08" data-reveal style="--d:2"><span>08</span><h3>20 个心智模型</h3><p>从 JTBD、奥卡姆剃刀到卡诺模型与霍布森选择。</p></a>
+        <a class="report-card" href="report.html#ch09" data-reveal style="--d:3"><span>09</span><h3>五轮去 AI 味</h3><p>从误判、压字到对齐的真实修 bug 记录。</p></a>
+        <a class="report-card" href="report.html#verify" data-reveal style="--d:4"><span>10</span><h3>验证</h3><p>单测、交互测试、试跑与线上静态资源检查。</p></a>
+      </div>
+
+      <div class="report-links" data-reveal>
+        <a class="link-card" href="report.html"><span>完整报告</span><small>十项全文 · 含验证</small><svg class="ico"><use href="#i-arrow-right"/></svg></a>
+        <a class="link-card" href="report.md"><span>Markdown 原稿</span><small>report.md</small><svg class="ico"><use href="#i-arrow-right"/></svg></a>
+        <a class="link-card" href="iterations/ROUND_LOG.md"><span>去 AI 味记录</span><small>5 轮迭代</small><svg class="ico"><use href="#i-arrow-right"/></svg></a>
+        <a class="link-card" href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools" target="_blank" rel="noopener"><span>GitHub 源码</span><small>MIT · main / gh-pages</small><svg class="ico"><use href="#i-arrow-up-right"/></svg></a>
+      </div>
+    </div>
+  </section>
 </main>
-<script src="lib/sorter.js"></script><script src="data/samples.js"></script><script src="data/opps.js"></script><script src="app.js"></script>
-</body></html>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg class="ico"><use href="#i-receipt"/></svg></span>
+      <div><b>抱怨小票</b><small>对话 06 · 用户抱怨聚类与本地小工具机会</small></div>
+    </div>
+    <p class="footer-note">不上传 · 不追踪 · 不放广告 · 不引用未核验的外部统计</p>
+    <div class="footer-meta">
+      <span>© 2026 wulinjun007</span>
+      <span>代码 MIT</span>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<div class="deck-dock" id="deckDock" role="navigation" aria-label="幻灯片导航">
+  <button id="deckPrev" type="button" aria-label="上一页"><svg class="ico"><use href="#i-arrow-left"/></svg></button>
+  <div class="deck-count"><span id="deckCurrent">00</span><i>/</i><span>06</span><small id="deckLabel">封面</small></div>
+  <button id="deckNext" type="button" aria-label="下一页"><svg class="ico"><use href="#i-arrow-right"/></svg></button>
+</div>
+
+<script src="lib/sorter.js"></script>
+<script src="data/samples.js"></script>
+<script src="data/opps.js"></script>
+<script src="data/global.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

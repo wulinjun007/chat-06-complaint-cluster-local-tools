@@ -1,0 +1,23 @@
+{
+  "tool": "app-store-scraper",
+  "functions": [
+    "memoized",
+    "app",
+    "list",
+    "search",
+    "developer",
+    "privacy",
+    "suggest",
+    "similar",
+    "reviews",
+    "ratings"
+  ],
+  "hasReviews": true,
+  "sortKeys": [
+    "RECENT",
+    "HELPFUL"
+  ],
+  "network": "未发请求（受限）",
+  "status": "实测受限",
+  "pass": true
+}

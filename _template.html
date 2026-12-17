@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抱怨小票 · 用户抱怨聚类与本地小工具机会 | 对话 06</title>
+<meta name="description" content="把差评粘进来，本地分成 6 类抱怨，算机会分，给出最小可验证产品范围。不上传、断网可用。">
+<link rel="stylesheet" href="styles.css"></head>
+<body><main class="roll">
+<div class="head">
+<div class="shop">*** 抱 怨 小 票 ***</div>
+<h1>用户骂得最多的，<br>往往是<mark>一个更简单的工具</mark>。</h1>
+<p>订阅、广告、上传、复杂、繁琐、必须联网——把差评粘进分拣机，6 类各占多少、哪个品类值得做，当场打印出来。所有处理都在你的浏览器里完成。</p>
+</div>
+<div class="meta"><span>NO. CH-06</span><span>{{DATE}} 上海时间</span><span>收银员：总控</span></div>
+<nav class="toc"><a href="#tool">分拣机</a><a href="#repos">仓库卡</a><a href="#doc">完整报告</a><a href="#verify">验证</a><a href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools">源码</a></nav>
+<figure class="photo" style="margin-bottom:0"><img src="media/hero-ai.svg" alt="写满软件抱怨的热敏小票（AI 生成）" width="1400" height="788"><span class="ai">AI 生成 · 示意</span></figure>
+<p class="cap">图中文字为生成内容，仅示意；真实分拣以下方工具为准。</p>
+
+<section class="sec" id="tool">
+<h2>— 分 拣 机 —</h2><h3 class="big">粘贴差评，每行一条</h3>
+<div class="sorter">
+<div>
+<textarea id="s-in" spellcheck="false" aria-label="评论输入"></textarea>
+<div class="row"><button class="main" id="s-run">打印小票</button><button id="s-sample">载入自写示例</button><button id="s-clear">清空</button><button id="s-csv">导出 CSV</button></div>
+<p class="priv">● 本页没有任何上传代码。可以先断网再用，结果一样。示例评论为自写，非真实用户评论。</p>
+<div class="knobs"><table><thead><tr><th>聚类</th><th>严重度</th><th>免费替代覆盖</th><th>可做小</th></tr></thead><tbody id="s-knobs"></tbody></table>
+<p class="priv">系数全部为建议值，可拖动。机会分 = 占比 × 严重度 × (1 − 覆盖度) × 可做小。</p></div>
+</div>
+<div>
+<div class="slip" id="s-slip"><div class="ttl">— 等待输入 —</div></div>
+<div class="mvp" id="s-mvp" hidden></div>
+<div class="miss" id="s-miss"></div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="repos">
+<h2>— 仓 库 卡 —</h2><h3 class="big">{{NREPO}} 个真实仓库 · 分数为推断</h3>
+<div class="repos">{{REPO_FIGS}}</div>
+<figure class="photo" style="margin:24px 0 0"><img src="media/sketch-ai.svg" alt="按六类分好的索引卡（AI 生成）" width="1000" height="750" loading="lazy"><span class="ai">AI 生成 · 示意</span></figure>
+</section>
+
+<article class="doc" id="doc">{{DOC}}</article>
+<div class="foot"><div>*** 谢谢惠顾 · 不收订阅 · 不放广告 ***</div><div class="barcode" aria-hidden="true"></div><div><a href="report.md">report.md</a> · <a href="iterations/ROUND_LOG.md">ROUND_LOG</a> · 代码 MIT</div></div>
+</main>
+<script src="lib/sorter.js"></script><script src="data/samples.js"></script><script src="data/opps.js"></script><script src="app.js"></script>
+</body></html>

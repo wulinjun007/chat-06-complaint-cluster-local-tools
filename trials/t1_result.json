@@ -1,0 +1,25 @@
+{
+  "tool": "google-play-scraper",
+  "functions": [
+    "memoized",
+    "app",
+    "list",
+    "search",
+    "suggest",
+    "developer",
+    "reviews",
+    "similar",
+    "permissions",
+    "datasafety",
+    "categories"
+  ],
+  "hasReviews": true,
+  "sortKeys": [
+    "NEWEST",
+    "RATING",
+    "HELPFULNESS"
+  ],
+  "network": "未发请求（受限）",
+  "status": "实测受限",
+  "pass": true
+}

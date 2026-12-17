@@ -1,0 +1,22 @@
+{
+  "pass": 14,
+  "total": 14,
+  "acc": 1,
+  "miss": [],
+  "log": [
+    "PASS 6 个聚类",
+    "PASS 示例集完全匹配率 ≥ 0.9（实际 1.00）",
+    "PASS 否定：没有广告 不算广告抱怨",
+    "PASS 否定：no ads 不算",
+    "PASS 空行返回空",
+    "PASS 多标签：取消订阅藏得深",
+    "PASS 中英混合",
+    "PASS analyze 总数 = 样本数",
+    "PASS analyze 未命中计数 ≥ 3（正面评价）",
+    "PASS 订阅为最高频聚类",
+    "PASS score 计算",
+    "PASS score 免费替代全覆盖 → 0",
+    "PASS CSV 转义引号",
+    "PASS 引擎源码不含网络调用"
+  ]
+}

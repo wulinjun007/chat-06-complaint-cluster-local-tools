@@ -1,0 +1,21 @@
+{
+  "url": "https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/",
+  "pass": 14,
+  "total": 14,
+  "out": [
+    "PASS 载入示例后打印 30 条",
+    "PASS 6 条计数行",
+    "PASS MVP 卡显示",
+    "PASS 红章写明品类",
+    "PASS 断网下仍能分拣（4 条）",
+    "PASS 否定句进入未命中",
+    "PASS 分拣过程零网络请求",
+    "PASS 拖动覆盖度=1 后机会分变化",
+    "PASS 订阅机会分变为 0.0",
+    "PASS 导出 CSV",
+    "PASS 清空后提示无内容",
+    "PASS 输入里的 HTML 不被执行",
+    "PASS 无控制台错误",
+    "PASS 手机端无横向滚动"
+  ]
+}

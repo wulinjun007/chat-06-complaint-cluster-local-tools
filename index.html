@@ -9,7 +9,7 @@
 <h1>用户骂得最多的，<br>往往是<mark>一个更简单的工具</mark>。</h1>
 <p>订阅、广告、上传、复杂、繁琐、必须联网——把差评粘进分拣机，6 类各占多少、哪个品类值得做，当场打印出来。所有处理都在你的浏览器里完成。</p>
 </div>
-<div class="meta"><span>NO. CH-06</span><span>2026-12-17 14:45 上海时间</span><span>收银员：总控</span></div>
+<div class="meta"><span>NO. CH-06</span><span>2026-12-17 14:47 上海时间</span><span>收银员：总控</span></div>
 <nav class="toc"><a href="#tool">分拣机</a><a href="#repos">仓库卡</a><a href="#doc">完整报告</a><a href="#verify">验证</a><a href="https://github.com/wulinjun007/chat-06-complaint-cluster-local-tools">源码</a></nav>
 <figure class="photo" style="margin-bottom:0"><img src="media/hero-ai.svg" alt="写满软件抱怨的热敏小票（AI 生成）" width="1400" height="788"><span class="ai">AI 生成 · 示意</span></figure>
 <p class="cap">图中文字为生成内容，仅示意；真实分拣以下方工具为准。</p>
@@ -760,7 +760,7 @@ node -e &quot;import(&#39;app-store-scraper&#39;).then(async m=&gt;{const s=m.de
 </ul>
 <p><a id="verify"></a></p>
 <h2>10 验证（#verify）</h2>
-<p>更新于 2026-12-17 14:45 上海时间。本节只放验证结果，命令都可复制重跑。</p>
+<p>更新于 2026-12-17 14:47 上海时间。本节只放验证结果，命令都可复制重跑。</p>
 <table>
 <thead>
 <tr>
@@ -781,7 +781,7 @@ node -e &quot;import(&#39;app-store-scraper&#39;).then(async m=&gt;{const s=m.de
 </tr>
 <tr>
 <td>交互测试（线上）</td>
-<td>部署后补</td>
+<td>14 / 14 通过</td>
 <td>node tests/ui.cjs <a href="https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/">https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/</a></td>
 </tr>
 <tr>
@@ -801,12 +801,29 @@ node -e &quot;import(&#39;app-store-scraper&#39;).then(async m=&gt;{const s=m.de
 </tr>
 <tr>
 <td>部署</td>
-<td>部署后补</td>
+<td>main 6509c97 · gh-pages 6509c97（首版；本节更新为第二次提交，哈希见 git log）（Pages 只从 gh-pages 提供，含 .nojekyll）</td>
 <td>GitHub 连接器 pushFiles（整批一次提交，未逐文件上传）</td>
 </tr>
 </tbody></table>
 <h3>curl HEAD</h3>
-<pre><code>（部署后补）
+<pre><code># curl -sI，2026-12-17 14:47 上海时间
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/.nojekyll
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/index.html
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/app.js
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/styles.css
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/report.md
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/README.md
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/LICENSE
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/iterations/ROUND_LOG.md
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/branches.svg
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/hero-ai.svg
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/sketch-ai.svg
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/media/repos/01.svg
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/samples/verified-repos.json
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/lib/sorter.js
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/data/opps.js
+200 https://wulinjun007.github.io/chat-06-complaint-cluster-local-tools/data/samples.js
 </code></pre>
 <h3>说明</h3>
 <ul>
